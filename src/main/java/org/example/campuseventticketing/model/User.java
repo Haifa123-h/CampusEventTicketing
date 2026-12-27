@@ -1,0 +1,96 @@
+// Defines the persisted user account and its database constraints.
+package org.example.campuseventticketing.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+
+/** Represents a campus user stored in the {@code users} table. */
+@Entity
+@Table(
+        name = "users",
+        uniqueConstraints = {
+            @UniqueConstraint(name = "uk_users_username", columnNames = "username"),
+            @UniqueConstraint(name = "uk_users_email", columnNames = "email")
+        })
+public class User {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "username", nullable = false, length = 64)
+    private String username;
+
+    @Column(name = "email", nullable = false, length = 254)
+    private String email;
+
+    @Column(name = "password_hash", nullable = false, length = 60)
+    private String passwordHash;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false, length = 16)
+    private UserRole role;
+
+    @Column(name = "active", nullable = false)
+    private boolean active;
+
+    /** Creates an entity instance for JPA hydration. */
+    protected User() {
+        // JPA requires a no-argument constructor.
+    }
+
+    /** Creates an active user with an already-hashed password.
+     * @param username the unique account name
+     * @param email the unique email address
+     * @param passwordHash the BCrypt hash to persist
+     * @param role the account role
+     */
+    public User(String username, String email, String passwordHash, UserRole role) {
+        this.username = username;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.role = role;
+        this.active = true;
+    }
+
+    /** Returns the generated database identifier.
+     * @return the database identifier
+     */
+    public Long getId() {
+        return id;
+    }
+
+    /** Returns the unique username.
+     * @return the username
+     */
+    public String getUsername() {
+        return username;
+    }
+
+    /** Returns the unique email address.
+     * @return the email address
+     */
+    public String getEmail() {
+        return email;
+    }
+
+    /** Returns the account role.
+     * @return the account role
+     */
+    public UserRole getRole() {
+        return role;
+    }
+
+    /** Returns whether the account is active.
+     * @return {@code true} when the account is active
+     */
+    public boolean isActive() {
+        return active;
+    }
+}

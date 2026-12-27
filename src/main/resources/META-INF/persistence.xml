@@ -3,7 +3,7 @@
     <persistence-unit name="campusEventPU" transaction-type="JTA">
         <jta-data-source>${campusevent.jta.datasource}</jta-data-source>
         <properties>
-            <property name="jakarta.persistence.schema-generation.database.action" value="none"/>
+            <property name="jakarta.persistence.schema-generation.database.action" value="${campusevent.schema.generation}"/>
         </properties>
     </persistence-unit>
 </persistence>
