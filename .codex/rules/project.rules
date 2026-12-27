@@ -1,0 +1,8 @@
+# Git safety policies for this project.
+allow: git status, git diff, git log, git branch --show-current
+allow: git add <task-files>, git commit
+allow: git push <feature-branch>
+deny: git push main, git push --force, git push -f
+deny: git rebase, git reset --hard, git clean, git commit --amend
+deny: git commit --no-verify
+deny: git merge

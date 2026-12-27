@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+# Validate the project before committing and protect the main branch.
+set -eu
+
+branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)
+if [ "$branch" = "main" ] && ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+    echo "Direct commits to main are blocked." >&2
+    exit 1
+fi
+
+mvn -B -o -q clean verify || {
+    echo "Pre-commit validation failed; commit blocked." >&2
+    exit 1
+}
