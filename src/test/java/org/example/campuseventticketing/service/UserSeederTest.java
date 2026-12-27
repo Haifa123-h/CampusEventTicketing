@@ -16,6 +16,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.eq;
 
 /** Tests the development user seeder without starting the EJB container. */
 class UserSeederTest {
@@ -55,6 +56,31 @@ class UserSeederTest {
                 userService, productionConfiguration(), () -> "unused-test-password");
 
         verifyNoInteractions(userService);
+    }
+
+    /** Reuses an explicitly configured development password for each seeded role. */
+    @Test
+    void configuredDevelopmentPasswordIsPassedToService() {
+        UserService userService = mock(UserService.class);
+        UserSeeder userSeeder = new UserSeeder();
+        String configuredPassword = "test-only-environment-value";
+
+        userSeeder.seedIfEnabled(
+                userService, developmentConfiguration(), UserSeeder.passwordSupplier(configuredPassword));
+
+        verify(userService, times(3)).createUser(
+                anyString(), anyString(), eq(configuredPassword), any(UserRole.class));
+    }
+
+    /** Supplies a random nonblank value when no environment password is configured. */
+    @Test
+    void unsetDevelopmentPasswordUsesRandomValue() {
+        String first = UserSeeder.passwordSupplier(null).get();
+        String second = UserSeeder.passwordSupplier(" ").get();
+
+        assertTrue(!first.isBlank());
+        assertTrue(!second.isBlank());
+        assertTrue(!first.equals(second));
     }
 
     /** Creates the explicit H2 development profile properties for a test.

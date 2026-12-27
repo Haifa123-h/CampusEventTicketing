@@ -3,7 +3,9 @@ package org.example.campuseventticketing.service;
 
 import org.example.campuseventticketing.model.User;
 import org.example.campuseventticketing.model.UserRole;
+import org.example.campuseventticketing.dto.UserIdentity;
 import org.example.campuseventticketing.repository.UserRepository;
+import java.util.Optional;
 import jakarta.inject.Inject;
 import jakarta.ejb.Stateless;
 import org.mindrot.jbcrypt.BCrypt;
@@ -54,6 +56,29 @@ public class UserService {
 
         String passwordHash = BCrypt.hashpw(plaintextPassword, BCrypt.gensalt(12));
         userRepository.save(new User(username, email, passwordHash, role));
+    }
+
+    /** Verifies credentials and returns only non-secret identity fields.
+     * @param username the account name
+     * @param plaintextPassword the submitted password
+     * @return the safe identity for an active account with a matching password
+     */
+    public Optional<UserIdentity> authenticate(String username, String plaintextPassword) {
+        if (username == null || username.isBlank() || plaintextPassword == null) {
+            return Optional.empty();
+        }
+        User user = userRepository.findByUsername(username);
+        if (user == null || !user.isActive() || user.getPasswordHash() == null) {
+            return Optional.empty();
+        }
+        try {
+            if (!BCrypt.checkpw(plaintextPassword, user.getPasswordHash())) {
+                return Optional.empty();
+            }
+        } catch (IllegalArgumentException exception) {
+            return Optional.empty();
+        }
+        return Optional.of(new UserIdentity(user.getId(), user.getUsername(), user.getRole()));
     }
 
     /** Returns the number of users reported by the repository.

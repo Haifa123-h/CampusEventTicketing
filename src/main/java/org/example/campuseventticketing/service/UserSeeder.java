@@ -22,7 +22,21 @@ public class UserSeeder {
     /** Seeds development users after the application has started. */
     @PostConstruct
     public void seedOnStartup() {
-        seedIfEnabled(userService, DevelopmentSeedConfiguration.load(), UserSeeder::newPassword);
+        seedIfEnabled(
+                userService,
+                DevelopmentSeedConfiguration.load(),
+                passwordSupplier(System.getenv("CAMPUS_DEV_PASSWORD")));
+    }
+
+    /** Chooses the configured development password or a random password when unset.
+     * @param configuredPassword the environment value, if supplied
+     * @return a supplier for transient account passwords
+     */
+    static Supplier<String> passwordSupplier(String configuredPassword) {
+        if (configuredPassword == null || configuredPassword.isBlank()) {
+            return UserSeeder::newPassword;
+        }
+        return () -> configuredPassword;
     }
 
     /** Seeds the role accounts when the selected configuration is safe for H2 development.

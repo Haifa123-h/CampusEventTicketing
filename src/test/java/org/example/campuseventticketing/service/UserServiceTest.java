@@ -4,11 +4,14 @@ package org.example.campuseventticketing.service;
 import java.lang.reflect.Field;
 import org.example.campuseventticketing.model.User;
 import org.example.campuseventticketing.model.UserRole;
+import org.example.campuseventticketing.dto.UserIdentity;
 import org.example.campuseventticketing.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mindrot.jbcrypt.BCrypt;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -67,7 +70,51 @@ class UserServiceTest {
         assertEquals(3L, userService.countUsers());
     }
 
-    /** Reads the private hash field without adding a public hash accessor.
+    /** Returns a safe identity when an active user's BCrypt password matches. */
+    @Test
+    void authenticateReturnsIdentityForValidCredentials() {
+        String passwordHash = BCrypt.hashpw("correct-password", BCrypt.gensalt(4));
+        User user = new User("sample-student", "student@example.invalid", passwordHash, UserRole.STUDENT);
+        when(userRepository.findByUsername("sample-student")).thenReturn(user);
+
+        var result = userService.authenticate("sample-student", "correct-password");
+
+        assertTrue(result.isPresent());
+        UserIdentity identity = result.orElseThrow();
+        assertEquals("sample-student", identity.getUsername());
+        assertEquals(UserRole.STUDENT, identity.getRole());
+    }
+
+    /** Rejects a wrong password without revealing whether the username exists. */
+    @Test
+    void authenticateRejectsWrongPassword() {
+        String passwordHash = BCrypt.hashpw("correct-password", BCrypt.gensalt(4));
+        when(userRepository.findByUsername("sample-student"))
+                .thenReturn(new User("sample-student", "student@example.invalid", passwordHash, UserRole.STUDENT));
+
+        assertTrue(userService.authenticate("sample-student", "wrong-password").isEmpty());
+    }
+
+    /** Rejects inactive accounts even when the submitted password matches. */
+    @Test
+    void authenticateRejectsInactiveAccount() {
+        String passwordHash = BCrypt.hashpw("correct-password", BCrypt.gensalt(4));
+        when(userRepository.findByUsername("sample-student"))
+                .thenReturn(new User(
+                        "sample-student", "student@example.invalid", passwordHash, UserRole.STUDENT, false));
+
+        assertFalse(userService.authenticate("sample-student", "correct-password").isPresent());
+    }
+
+    /** Rejects missing credentials without querying the repository. */
+    @Test
+    void authenticateRejectsMissingCredentials() {
+        assertTrue(userService.authenticate(" ", "password").isEmpty());
+        assertTrue(userService.authenticate("sample-student", null).isEmpty());
+        verify(userRepository, never()).findByUsername(any());
+    }
+
+    /** Reads the stored hash to verify the creation operation persisted BCrypt output.
      * @param user the user whose hash is inspected
      * @return the stored BCrypt hash
      * @throws ReflectiveOperationException if the test cannot inspect the field

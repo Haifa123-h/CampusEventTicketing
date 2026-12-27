@@ -52,11 +52,22 @@ public class User {
      * @param role the account role
      */
     public User(String username, String email, String passwordHash, UserRole role) {
+        this(username, email, passwordHash, role, true);
+    }
+
+    /** Creates a user with an explicit active status.
+     * @param username the unique account name
+     * @param email the unique email address
+     * @param passwordHash the BCrypt hash to persist
+     * @param role the account role
+     * @param active whether the account may authenticate
+     */
+    public User(String username, String email, String passwordHash, UserRole role, boolean active) {
         this.username = username;
         this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
-        this.active = true;
+        this.active = active;
     }
 
     /** Returns the generated database identifier.
@@ -78,6 +89,13 @@ public class User {
      */
     public String getEmail() {
         return email;
+    }
+
+    /** Returns the BCrypt hash for internal credential verification.
+     * @return the BCrypt password hash
+     */
+    public String getPasswordHash() {
+        return passwordHash;
     }
 
     /** Returns the account role.
