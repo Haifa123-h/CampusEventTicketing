@@ -3,6 +3,11 @@
     <persistence-unit name="campusEventTestPU" transaction-type="RESOURCE_LOCAL">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
         <class>org.example.campuseventticketing.model.User</class>
+        <class>org.example.campuseventticketing.model.Event</class>
+        <class>org.example.campuseventticketing.model.Venue</class>
+        <class>org.example.campuseventticketing.model.Category</class>
+        <class>org.example.campuseventticketing.model.Reservation</class>
+        <class>org.example.campuseventticketing.model.Ticket</class>
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="org.h2.Driver"/>
             <property name="jakarta.persistence.jdbc.url" value="jdbc:h2:mem:campus_event_ticketing_test;DB_CLOSE_DELAY=-1"/>

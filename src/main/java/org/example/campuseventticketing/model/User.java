@@ -8,8 +8,11 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Represents a campus user stored in the {@code users} table. */
 @Entity
@@ -39,6 +42,12 @@ public class User {
 
     @Column(name = "active", nullable = false)
     private boolean active;
+
+    @OneToMany(mappedBy = "organiser")
+    private List<Event> organisedEvents = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user")
+    private List<Reservation> reservations = new ArrayList<>();
 
     /** Creates an entity instance for JPA hydration. */
     protected User() {
@@ -110,5 +119,19 @@ public class User {
      */
     public boolean isActive() {
         return active;
+    }
+
+    /** Returns the events organised by this user.
+     * @return the organised events
+     */
+    public List<Event> getOrganisedEvents() {
+        return List.copyOf(organisedEvents);
+    }
+
+    /** Returns the reservations made by this user.
+     * @return the user's reservations
+     */
+    public List<Reservation> getReservations() {
+        return List.copyOf(reservations);
     }
 }

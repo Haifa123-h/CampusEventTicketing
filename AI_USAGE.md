@@ -50,4 +50,16 @@ Record AI assistance for future Amber tasks using one entry per task.
 - Files or sections assisted: `docs/design.md`
 - Human review performed: The user supplied the approved design note.
 - Validation performed: Copied byte-for-byte from `Downloads\design.md`; no application tests run.
-- Notes: M2-1 has not started.
+- Notes: This design-note task changed documentation only; implementation followed in M2-1.
+
+## M2-1 — event and reservation persistence
+
+- Date: 2026-12-28
+- Task: M2-1
+- AI category: Amber
+- Tool/model: OpenAI Codex
+- Purpose: Implement the approved event, venue, category, reservation, and ticket entity model, H2 sample data, and a non-destructive PostgreSQL schema script.
+- Files or sections assisted: JPA model classes, `EventSeeder`, test persistence unit and entity test, `db/postgresql/m2-reservation.sql`, `docs/erd.md`, `docs/ledger.md`.
+- Human review performed: Reviewed the implementation against `docs/design.md`; PostgreSQL SQL was not applied.
+- Validation performed: `mvn -B clean verify` passed (20 tests); default H2 WAR deployed to WildFly 42.0.1; `/campus-event-ticketing/status` returned HTTP 200 with user count 3.
+- Notes: PostgreSQL schema and runtime checks are NOT RUN and are required before M2 merge. The first build exposed an incorrect test expectation for M2-3 seat updates; the assertion was corrected and the full build then passed.
