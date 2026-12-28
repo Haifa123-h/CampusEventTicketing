@@ -130,6 +130,16 @@ public class Event {
         return capacity - reservedCount;
     }
 
+    /** Increases the reserved-seat count by one.
+     * @throws IllegalStateException when no seat is available
+     */
+    public void reserveSeat() {
+        if (reservedCount >= capacity) {
+            throw new IllegalStateException("event has no seats left");
+        }
+        reservedCount++;
+    }
+
     /** Returns the event organiser.
      * @return the organiser account
      */

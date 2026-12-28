@@ -102,4 +102,14 @@ public class Reservation {
     public Ticket getTicket() {
         return ticket;
     }
+
+    /** Reactivates a previously cancelled reservation.
+     * @throws IllegalStateException when this reservation is not cancelled
+     */
+    public void reactivate() {
+        if (status != ReservationStatus.CANCELLED) {
+            throw new IllegalStateException("only cancelled reservations can be reactivated");
+        }
+        status = ReservationStatus.CONFIRMED;
+    }
 }

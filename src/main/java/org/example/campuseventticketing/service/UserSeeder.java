@@ -56,6 +56,12 @@ public class UserSeeder {
         seedIfMissing(
                 service,
                 passwordSupplier,
+                "dev-student-two",
+                "dev-student-two@example.invalid",
+                UserRole.STUDENT);
+        seedIfMissing(
+                service,
+                passwordSupplier,
                 "dev-organiser",
                 "dev-organiser@example.invalid",
                 UserRole.ORGANISER);

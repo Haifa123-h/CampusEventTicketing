@@ -75,4 +75,12 @@ public class Ticket {
     public boolean isCheckedIn() {
         return checkedIn;
     }
+
+    /** Replaces the code and clears check-in state for reactivation.
+     * @param newCode the replacement unique ticket code
+     */
+    public void replaceCode(String newCode) {
+        uniqueCode = newCode;
+        checkedIn = false;
+    }
 }

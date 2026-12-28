@@ -37,13 +37,13 @@ class UserSeederTest {
         userSeeder.seedIfEnabled(userService, configuration, () -> "temporary-test-password");
         userSeeder.seedIfEnabled(userService, configuration, () -> "unused-test-password");
 
-        assertEquals(3, savedUsers.size());
+        assertEquals(4, savedUsers.size());
         assertTrue(savedUsers.containsValue(UserRole.STUDENT));
         assertTrue(savedUsers.containsValue(UserRole.ORGANISER));
         assertTrue(savedUsers.containsValue(UserRole.ADMIN));
-        verify(userService, times(3)).createUser(
+        verify(userService, times(4)).createUser(
                 anyString(), anyString(), anyString(), any(UserRole.class));
-        verify(userService, times(6)).userExists(anyString());
+        verify(userService, times(8)).userExists(anyString());
     }
 
     /** Confirms a PostgreSQL production profile cannot trigger seeding. */
@@ -68,7 +68,7 @@ class UserSeederTest {
         userSeeder.seedIfEnabled(
                 userService, developmentConfiguration(), UserSeeder.passwordSupplier(configuredPassword));
 
-        verify(userService, times(3)).createUser(
+        verify(userService, times(4)).createUser(
                 anyString(), anyString(), eq(configuredPassword), any(UserRole.class));
     }
 

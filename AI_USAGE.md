@@ -75,3 +75,15 @@ Record AI assistance for future Amber tasks using one entry per task.
 - Human review performed: Reviewed browser routes and page fields against the approved `docs/design.md`.
 - Validation performed: `mvn -B clean verify` passed (23 tests); H2 WAR deployed to WildFly 42.0.1; `/campus-event-ticketing/events` returned HTTP 200; the seeded single-seat event detail returned HTTP 200 and showed one seat left.
 - Notes: PostgreSQL schema/runtime checks are NOT RUN and are required before M2 merge.
+
+## M2-3 — transactional seat reservation
+
+- Date: 2026-12-28
+- Task: M2-3
+- AI category: Amber
+- Tool/model: OpenAI Codex
+- Purpose: Implement a student-only CSRF-protected reservation action, transactional event-row locking, ticket issuance, cancellation reactivation, and race/rollback tests.
+- Files or sections assisted: event and reservation model behavior, reservation service and exception types, singleton ticket-code generator, event servlet and confirmation view, H2 student seeding, and reservation transaction tests.
+- Human review performed: Confirmed the lock-before-check ordering against the approved design note; PostgreSQL was not accessed.
+- Validation performed: `mvn -B clean verify` passed (28 tests), including five repeated real-EntityManager H2 last-seat races and duplicate/full/started/non-student/ticket-generation-failure checks. WildFly H2 deployment was `OK`; status, event list, and detail requests returned HTTP 200; anonymous event detail did not show the reserve button. The deployed two-student HTTP race is NOT RUN.
+- Notes: No password or hash was printed or recorded. The HTTP race and PostgreSQL checks are NOT RUN and required before M2 merge.
