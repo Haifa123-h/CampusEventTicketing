@@ -2,6 +2,8 @@
 package org.example.campuseventticketing.web;
 
 import java.io.IOException;
+import jakarta.inject.Inject;
+import org.example.campuseventticketing.security.CurrentUser;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -13,6 +15,9 @@ import jakarta.servlet.http.HttpServletResponse;
 @WebServlet(name = "ProtectedPageServlet", urlPatterns = {"/student/*", "/organiser/*", "/admin/*"})
 public class ProtectedPageServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
+
+    @Inject
+    private CurrentUser currentUser;
 
     /** Creates the role page router for container-managed use. */
     public ProtectedPageServlet() {
@@ -39,6 +44,9 @@ public class ProtectedPageServlet extends HttpServlet {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
+        request.setAttribute("currentUser", currentUser);
+        request.setAttribute("navRole", currentUser.getRole().name());
+        request.setAttribute("pageTitle", path.substring(1) + " home");
         RequestDispatcher dispatcher = request.getRequestDispatcher(view);
         dispatcher.forward(request, response);
     }

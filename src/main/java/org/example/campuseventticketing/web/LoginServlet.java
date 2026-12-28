@@ -80,6 +80,7 @@ public class LoginServlet extends HttpServlet {
      */
     private void forwardToLogin(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        request.setAttribute("currentUser", currentUser);
         request.setAttribute(
                 "csrfToken", csrfTokenManager.ensureToken(request.getSession(true)));
         RequestDispatcher dispatcher = request.getRequestDispatcher("/WEB-INF/views/login.jsp");

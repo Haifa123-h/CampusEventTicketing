@@ -112,4 +112,14 @@ public class Reservation {
         }
         status = ReservationStatus.CONFIRMED;
     }
+
+    /** Marks a confirmed reservation cancelled.
+     * @throws IllegalStateException when this reservation is not confirmed
+     */
+    public void cancel() {
+        if (status != ReservationStatus.CONFIRMED) {
+            throw new IllegalStateException("only confirmed reservations can be cancelled");
+        }
+        status = ReservationStatus.CANCELLED;
+    }
 }

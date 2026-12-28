@@ -87,3 +87,15 @@ Record AI assistance for future Amber tasks using one entry per task.
 - Human review performed: Confirmed the lock-before-check ordering against the approved design note; PostgreSQL was not accessed.
 - Validation performed: `mvn -B clean verify` passed (28 tests), including five repeated real-EntityManager H2 last-seat races and duplicate/full/started/non-student/ticket-generation-failure checks. WildFly H2 deployment was `OK`; status, event list, and detail requests returned HTTP 200; anonymous event detail did not show the reserve button. The deployed two-student HTTP race is NOT RUN.
 - Notes: No password or hash was printed or recorded. The HTTP race and PostgreSQL checks are NOT RUN and required before M2 merge.
+
+## M2-4 — student interface
+
+- Date: 2026-12-28
+- Task: M2-4 student pages
+- AI category: Amber
+- Tool/model: OpenAI Codex
+- Purpose: Add a shared page shell and student dashboard, event browsing links, own reservation and ticket-code list, and CSRF-protected cancellation backed by service ownership and event-lock rules.
+- Files or sections assisted: reservation model/service, student reservation DTO and servlet, shared JSP fragments, student/event/login/status JSP views, site CSS, reservation service tests, and `docs/ledger.md`.
+- Human review performed: Checked role routes, CSRF form fields, escaped dynamic output, and cancellation ownership/locking against `docs/design.md`.
+- Validation performed: `mvn -B clean verify` passed (32 tests); H2 WAR deployed to WildFly 42.0.1 (`OK`); public event, detail, login, status, and CSS requests returned HTTP 200; unauthenticated student routes redirected to login; a POST without CSRF returned HTTP 403.
+- Notes: Authenticated student HTTP flow, two-student HTTP race, and PostgreSQL checks are NOT RUN. Race and PostgreSQL checks are required before M2 merge. No password or hash was printed or recorded.

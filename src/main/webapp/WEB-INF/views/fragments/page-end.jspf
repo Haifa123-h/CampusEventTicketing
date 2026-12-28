@@ -1,0 +1,5 @@
+<%-- Closes the shared application shell. --%>
+    </main>
+    <footer class="site-footer"><p>Campus Event Ticketing</p></footer>
+</body>
+</html>

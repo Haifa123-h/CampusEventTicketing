@@ -140,6 +140,16 @@ public class Event {
         reservedCount++;
     }
 
+    /** Decreases the reserved-seat count by one.
+     * @throws IllegalStateException when no seat is currently reserved
+     */
+    public void releaseSeat() {
+        if (reservedCount < 1) {
+            throw new IllegalStateException("event has no reserved seats");
+        }
+        reservedCount--;
+    }
+
     /** Returns the event organiser.
      * @return the organiser account
      */

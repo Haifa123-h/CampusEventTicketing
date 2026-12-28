@@ -161,6 +161,10 @@ public class EventServlet extends HttpServlet {
      */
     private void forward(HttpServletRequest request, HttpServletResponse response, String viewPath)
             throws ServletException, IOException {
+        request.setAttribute("currentUser", currentUser);
+        if (currentUser != null && currentUser.isAuthenticated()) {
+            request.setAttribute("navRole", currentUser.getRole().name());
+        }
         RequestDispatcher dispatcher = request.getRequestDispatcher(viewPath);
         dispatcher.forward(request, response);
     }

@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.mindrot.jbcrypt.BCrypt;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -123,6 +124,69 @@ class ReservationServiceTest {
         assertEventHasNoReservationsOrTickets(eventId, 0);
     }
 
+    /** Lists reservation and ticket fields only for the requested student. */
+    @Test
+    void studentReservationListContainsOnlyThatStudentsTicket() {
+        Long firstEventId = createEvent(1, LocalDateTime.now().plusDays(1));
+        Long secondEventId = createEvent(1, LocalDateTime.now().plusDays(1));
+        var firstReceipt = reserveInTransaction(firstStudentId, firstEventId, ticketCodeGenerator);
+        reserveInTransaction(secondStudentId, secondEventId, ticketCodeGenerator);
+
+        var firstStudentRows = findMyReservations(firstStudentId);
+
+        assertEquals(1, firstStudentRows.size());
+        assertEquals("Single event", firstStudentRows.getFirst().getEventTitle());
+        assertEquals(firstReceipt.getTicketCode(), firstStudentRows.getFirst().getTicketCode());
+    }
+
+    /** Cancels an owned reservation once and keeps repeated cancellation idempotent. */
+    @Test
+    void ownerCancellationReleasesOneSeatAndRepeatedCancellationDoesNotReleaseAgain() {
+        Long eventId = createEvent(1, LocalDateTime.now().plusDays(1));
+        var receipt = reserveInTransaction(firstStudentId, eventId, ticketCodeGenerator);
+
+        cancelInTransaction(firstStudentId, receipt.getTicketCode());
+        cancelInTransaction(firstStudentId, receipt.getTicketCode());
+
+        EntityManager entityManager = entityManagerFactory.createEntityManager();
+        try {
+            var rows = findMyReservations(firstStudentId);
+            assertEquals(ReservationStatus.CANCELLED.name(), rows.getFirst().getStatus());
+            assertNull(rows.getFirst().getTicketCode());
+            assertEquals(0, entityManager.find(Event.class, eventId).getReservedCount());
+            assertEquals(1, countReservations(entityManager, eventId));
+            assertEquals(1, countTickets(entityManager, eventId));
+        } finally {
+            entityManager.close();
+        }
+    }
+
+    /** Refuses another student's cancellation without releasing the owner's seat. */
+    @Test
+    void studentCannotCancelAnotherStudentsReservation() {
+        Long eventId = createEvent(1, LocalDateTime.now().plusDays(1));
+        var receipt = reserveInTransaction(firstStudentId, eventId, ticketCodeGenerator);
+
+        ReservationException exception = assertThrows(ReservationException.class,
+                () -> cancelInTransaction(secondStudentId, receipt.getTicketCode()));
+
+        assertEquals(ReservationFailure.NOT_OWNER, exception.getFailure());
+        assertEventHasOneReservationAndTicket(eventId);
+    }
+
+    /** Refuses a cancellation after an event starts without changing its state. */
+    @Test
+    void startedEventCancellationLeavesReservationConfirmed() {
+        Long eventId = createEvent(1, LocalDateTime.now().minusMinutes(1));
+        createConfirmedReservation(firstStudentId, eventId, "started-event-ticket");
+
+        ReservationException exception = assertThrows(ReservationException.class,
+                () -> cancelInTransaction(firstStudentId, "started-event-ticket"));
+
+        assertEquals(ReservationFailure.STARTED, exception.getFailure());
+        assertEventHasOneReservationAndTicket(eventId);
+    }
+
     /** Reactivates a cancelled reservation and replaces its ticket code.
      * @throws IllegalAccessException if the test cannot mutate checked-in state
      */
@@ -187,6 +251,43 @@ class ReservationServiceTest {
                 entityManager.getTransaction().rollback();
             }
             throw exception;
+        } finally {
+            entityManager.close();
+        }
+    }
+
+    /** Cancels one reservation in a manually controlled test transaction.
+     * @param actorId the authenticated user id
+     * @param ticketCode the current ticket code
+     */
+    private void cancelInTransaction(Long actorId, String ticketCode) {
+        EntityManager entityManager = entityManagerFactory.createEntityManager();
+        try {
+            entityManager.getTransaction().begin();
+            new ReservationService(entityManager, ticketCodeGenerator).cancelReservation(actorId, ticketCode);
+            entityManager.getTransaction().commit();
+        } catch (RuntimeException exception) {
+            if (entityManager.getTransaction().isActive()) {
+                entityManager.getTransaction().rollback();
+            }
+            throw exception;
+        } finally {
+            entityManager.close();
+        }
+    }
+
+    /** Reads the authenticated student's reservation rows in a test transaction.
+     * @param studentId the student identifier
+     * @return the student's reservation rows
+     */
+    private List<org.example.campuseventticketing.dto.StudentReservation> findMyReservations(Long studentId) {
+        EntityManager entityManager = entityManagerFactory.createEntityManager();
+        try {
+            entityManager.getTransaction().begin();
+            var reservations = new ReservationService(entityManager, ticketCodeGenerator)
+                    .findMyReservations(studentId);
+            entityManager.getTransaction().commit();
+            return reservations;
         } finally {
             entityManager.close();
         }

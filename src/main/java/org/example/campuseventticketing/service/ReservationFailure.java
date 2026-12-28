@@ -16,5 +16,11 @@ public enum ReservationFailure {
     EVENT_NOT_FOUND,
 
     /** The authenticated account is not a student. */
-    NOT_STUDENT
+    NOT_STUDENT,
+
+    /** The ticket code does not identify a current ticket. */
+    TICKET_NOT_FOUND,
+
+    /** The current account does not own this reservation. */
+    NOT_OWNER
 }

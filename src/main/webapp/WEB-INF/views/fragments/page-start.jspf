@@ -1,0 +1,38 @@
+<%-- Opens the shared application shell and role-aware navigation. --%>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/site.css">
+    <title><c:out value="${pageTitle}" default="Campus Event Ticketing" /></title>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="${pageContext.request.contextPath}/events">Campus Events</a>
+        <nav aria-label="Main navigation">
+            <a href="${pageContext.request.contextPath}/events">Events</a>
+            <c:if test="${navRole eq 'STUDENT'}">
+                <a href="${pageContext.request.contextPath}/student">Student home</a>
+                <a href="${pageContext.request.contextPath}/student/reservations">My reservations</a>
+            </c:if>
+            <c:if test="${navRole eq 'ORGANISER'}">
+                <a href="${pageContext.request.contextPath}/organiser">Organiser home</a>
+                <a href="${pageContext.request.contextPath}/organiser/events">My events</a>
+            </c:if>
+            <c:if test="${navRole eq 'ADMIN'}">
+                <a href="${pageContext.request.contextPath}/admin">Admin home</a>
+                <a href="${pageContext.request.contextPath}/admin/users">Users</a>
+            </c:if>
+            <c:if test="${not empty currentUser and currentUser.authenticated}">
+                <form class="nav-form" method="post" action="${pageContext.request.contextPath}/logout">
+                    <input type="hidden" name="csrfToken" value="${csrfToken}">
+                    <button type="submit">Sign out</button>
+                </form>
+            </c:if>
+            <c:if test="${empty currentUser or not currentUser.authenticated}">
+                <a href="${pageContext.request.contextPath}/login">Sign in</a>
+            </c:if>
+        </nav>
+    </header>
+    <main class="page-shell">
