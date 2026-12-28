@@ -12,7 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /** Forwards authorized role section routes to their corresponding views. */
-@WebServlet(name = "ProtectedPageServlet", urlPatterns = {"/student/*", "/organiser/*", "/admin/*"})
+@WebServlet(name = "ProtectedPageServlet", urlPatterns = {"/student/*", "/organiser", "/admin"})
 public class ProtectedPageServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 

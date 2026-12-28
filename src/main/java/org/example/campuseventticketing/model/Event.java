@@ -150,6 +150,28 @@ public class Event {
         reservedCount--;
     }
 
+    /** Updates organiser-managed event details while preserving reservation counts.
+     * @param title the new title
+     * @param description the new description
+     * @param startsAt the new start time
+     * @param capacity the new capacity
+     * @param venue the selected venue
+     * @param category the selected category
+     */
+    public void updateDetails(String title, String description, LocalDateTime startsAt,
+            int capacity, Venue venue, Category category) {
+        if (title == null || title.isBlank() || description == null || startsAt == null
+                || capacity < reservedCount || capacity < 1 || venue == null || category == null) {
+            throw new IllegalArgumentException("event details are invalid");
+        }
+        this.title = title;
+        this.description = description;
+        this.startsAt = startsAt;
+        this.capacity = capacity;
+        this.venue = venue;
+        this.category = category;
+    }
+
     /** Returns the event organiser.
      * @return the organiser account
      */

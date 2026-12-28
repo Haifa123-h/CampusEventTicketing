@@ -99,3 +99,15 @@ Record AI assistance for future Amber tasks using one entry per task.
 - Human review performed: Checked role routes, CSRF form fields, escaped dynamic output, and cancellation ownership/locking against `docs/design.md`.
 - Validation performed: `mvn -B clean verify` passed (32 tests); H2 WAR deployed to WildFly 42.0.1 (`OK`); public event, detail, login, status, and CSS requests returned HTTP 200; unauthenticated student routes redirected to login; a POST without CSRF returned HTTP 403.
 - Notes: Authenticated student HTTP flow, two-student HTTP race, and PostgreSQL checks are NOT RUN. Race and PostgreSQL checks are required before M2 merge. No password or hash was printed or recorded.
+
+## M2-4 — organiser interface
+
+- Date: 2026-12-28
+- Task: M2-4 organiser pages
+- AI category: Amber
+- Tool/model: OpenAI Codex
+- Purpose: Add an organiser home, owned event list, create/edit forms, and confirmed attendee ticket and check-in view using the shared layout.
+- Files or sections assisted: event model, event repository/service, event details DTO, organiser servlet and JSP views, shared role router, and `docs/ledger.md`.
+- Human review performed: Checked service-level active-organiser and event-ownership rules, capacity validation, output escaping, and CSRF form fields against `docs/design.md`.
+- Validation performed: `mvn -B clean verify` passed (32 tests); H2 WAR deployed to WildFly 42.0.1 (`OK`); `/status` returned HTTP 200; organiser event, edit, and attendance routes redirected unauthenticated requests to login; POST without CSRF returned HTTP 403.
+- Notes: Authenticated organiser HTTP flow, two-student HTTP race, and PostgreSQL checks are NOT RUN. Race and PostgreSQL checks are required before M2 merge.
