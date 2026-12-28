@@ -121,6 +121,18 @@ public class User {
         return active;
     }
 
+    /** Changes this account's role.
+     * @param newRole the role to assign
+     */
+    public void changeRole(UserRole newRole) {
+        if (newRole == null) throw new IllegalArgumentException("role is required");
+        role = newRole;
+    }
+
+    /** Disables this account from future logins.
+     */
+    public void disable() { active = false; }
+
     /** Returns the events organised by this user.
      * @return the organised events
      */

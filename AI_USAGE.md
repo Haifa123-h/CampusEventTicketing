@@ -111,3 +111,15 @@ Record AI assistance for future Amber tasks using one entry per task.
 - Human review performed: Checked service-level active-organiser and event-ownership rules, capacity validation, output escaping, and CSRF form fields against `docs/design.md`.
 - Validation performed: `mvn -B clean verify` passed (32 tests); H2 WAR deployed to WildFly 42.0.1 (`OK`); `/status` returned HTTP 200; organiser event, edit, and attendance routes redirected unauthenticated requests to login; POST without CSRF returned HTTP 403.
 - Notes: Authenticated organiser HTTP flow, two-student HTTP race, and PostgreSQL checks are NOT RUN. Race and PostgreSQL checks are required before M2 merge.
+
+## M2-4 — admin interface
+
+- Date: 2026-12-28
+- Task: M2-4 admin pages
+- AI category: Amber
+- Tool/model: OpenAI Codex
+- Purpose: Add an administrator home, user listing/create/role/disable actions, and attendance with reservation cancellation using the shared layout.
+- Files or sections assisted: user model/repository/service, safe user and attendance DTOs, admin servlet and JSP views, shared role router and event attendance service, and `docs/ledger.md`.
+- Human review performed: Checked administrator role guards in services, self-role and self-disable restrictions, CSRF form fields, event locking for reservation cancellation, and escaped dynamic output against `docs/design.md`.
+- Validation performed: `mvn -B clean verify` passed (32 tests); H2 WAR deployed to WildFly 42.0.1 (`OK`); `/status` returned HTTP 200; admin user and attendance routes redirected unauthenticated requests to login; POST without CSRF returned HTTP 403.
+- Notes: Authenticated admin HTTP flow, two-student HTTP race, and PostgreSQL checks are NOT RUN. Race and PostgreSQL checks are required before M2 merge. Passwords and hashes were not printed or recorded.

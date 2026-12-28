@@ -4,6 +4,7 @@ package org.example.campuseventticketing.service;
 import org.example.campuseventticketing.model.User;
 import org.example.campuseventticketing.model.UserRole;
 import org.example.campuseventticketing.dto.UserIdentity;
+import org.example.campuseventticketing.dto.UserAccount;
 import org.example.campuseventticketing.repository.UserRepository;
 import java.util.Optional;
 import jakarta.inject.Inject;
@@ -86,6 +87,62 @@ public class UserService {
      */
     public long countUsers() {
         return userRepository.count();
+    }
+
+    /** Lists account rows only for an active administrator.
+     * @param actorId authenticated administrator id
+     * @return safe user account DTOs
+     */
+    public java.util.List<UserAccount> listUsers(Long actorId) {
+        requireAdmin(actorId);
+        return userRepository.findAll().stream().map(UserAccount::new).toList();
+    }
+
+    /** Creates a user only after verifying an active administrator.
+     * @param actorId authenticated administrator id
+     * @param username new username
+     * @param email new email
+     * @param password new plaintext password, hashed before persistence
+     * @param role new role
+     */
+    public void createUserForAdmin(Long actorId, String username, String email, String password, UserRole role) {
+        requireAdmin(actorId);
+        createUser(username, email, password, role);
+    }
+
+    /** Changes a user's role for an active administrator.
+     * @param actorId authenticated administrator id
+     * @param targetId account being changed
+     * @param role replacement role
+     */
+    public void changeRole(Long actorId, Long targetId, UserRole role) {
+        requireAdmin(actorId);
+        User target = userRepository.findById(targetId);
+        if (target == null) throw new IllegalArgumentException("user not found");
+        if (actorId.equals(targetId) && role != UserRole.ADMIN) throw new IllegalArgumentException("cannot remove your own admin role");
+        target.changeRole(role);
+    }
+
+    /** Disables a user for an active administrator.
+     * @param actorId authenticated administrator id
+     * @param targetId account being disabled
+     */
+    public void disableUser(Long actorId, Long targetId) {
+        requireAdmin(actorId);
+        if (actorId.equals(targetId)) throw new IllegalArgumentException("cannot disable your own account");
+        User target = userRepository.findById(targetId);
+        if (target == null) throw new IllegalArgumentException("user not found");
+        target.disable();
+    }
+
+    /** Verifies the current administrator account.
+     * @param actorId authenticated user id
+     */
+    private void requireAdmin(Long actorId) {
+        User actor = userRepository.findById(actorId);
+        if (actor == null || !actor.isActive() || actor.getRole() != UserRole.ADMIN) {
+            throw new SecurityException("an active administrator is required");
+        }
     }
 
     /** Rejects an absent or blank required value.

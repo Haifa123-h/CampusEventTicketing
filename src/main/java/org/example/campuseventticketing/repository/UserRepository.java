@@ -6,6 +6,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
+import java.util.List;
 
 /** Provides the persistence operations required for user accounts. */
 @ApplicationScoped
@@ -50,4 +51,17 @@ public class UserRepository {
         return entityManager.createQuery("SELECT COUNT(user) FROM User user", Long.class)
                 .getSingleResult();
     }
+
+    /** Lists accounts without relying on request-supplied user identities.
+     * @return users ordered by username
+     */
+    public List<User> findAll() {
+        return entityManager.createQuery("SELECT user FROM User user ORDER BY user.username", User.class).getResultList();
+    }
+
+    /** Finds a user by database id.
+     * @param id account id
+     * @return the account or null
+     */
+    public User findById(Long id) { return entityManager.find(User.class, id); }
 }
