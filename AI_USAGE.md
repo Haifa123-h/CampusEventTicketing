@@ -40,3 +40,14 @@ Record AI assistance for future Amber tasks using one entry per task.
 - What AI generated: Credential verification in UserService; safe session identity and CSRF token management; authentication filter, login/logout and protected page servlets; escaped JSP views and generic error pages; unit tests for credentials, route roles, CSRF, and seeding password selection.
 - What I changed:
 - What I learned:
+## M2 — approved design note
+
+- Date: 2026-12-28
+- Task: M2 design note
+- AI category: Amber
+- Tool/model: Claude
+- Purpose: Draft the approved M2 design note.
+- Files or sections assisted: `docs/design.md`
+- Human review performed: The user supplied the approved design note.
+- Validation performed: Copied byte-for-byte from `Downloads\design.md`; no application tests run.
+- Notes: M2-1 has not started.
