@@ -23,8 +23,28 @@
         <maven.failsafe.plugin.version>3.5.2</maven.failsafe.plugin.version>
         <maven.checkstyle.plugin.version>3.6.0</maven.checkstyle.plugin.version>
         <campusevent.jta.datasource>java:jboss/datasources/ExampleDS</campusevent.jta.datasource>
+        <campusevent.database.kind>h2</campusevent.database.kind>
+        <campusevent.seed.enabled>true</campusevent.seed.enabled>
+        <campusevent.schema.generation>drop-and-create</campusevent.schema.generation>
+        <campusevent.schema.action.property>jakarta.persistence.schema-generation.database.action</campusevent.schema.action.property>
+        <campusevent.schema.action>drop-and-create</campusevent.schema.action>
         <project.build.outputTimestamp>2026-12-27T00:00:00Z</project.build.outputTimestamp>
     </properties>
+    <dependencyManagement>
+        <dependencies>
+            <!-- Align Mockito and Hibernate bytecode tooling on the same test version. -->
+            <dependency>
+                <groupId>net.bytebuddy</groupId>
+                <artifactId>byte-buddy</artifactId>
+                <version>1.18.14</version>
+            </dependency>
+            <dependency>
+                <groupId>net.bytebuddy</groupId>
+                <artifactId>byte-buddy-agent</artifactId>
+                <version>1.18.14</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
     <dependencies>
         <dependency>
             <groupId>jakarta.platform</groupId>
@@ -53,6 +73,12 @@
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <version>${h2.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>7.4.13.Final</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -123,6 +149,11 @@
             <id>production-postgresql</id>
             <properties>
                 <campusevent.jta.datasource>java:jboss/datasources/CampusEventDS</campusevent.jta.datasource>
+                <campusevent.database.kind>postgresql</campusevent.database.kind>
+                <campusevent.seed.enabled>false</campusevent.seed.enabled>
+                <campusevent.schema.generation>none</campusevent.schema.generation>
+                <campusevent.schema.action.property>hibernate.hbm2ddl.auto</campusevent.schema.action.property>
+                <campusevent.schema.action>validate</campusevent.schema.action>
             </properties>
             <dependencies><dependency>
                 <groupId>org.postgresql</groupId>
