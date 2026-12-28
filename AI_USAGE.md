@@ -63,3 +63,15 @@ Record AI assistance for future Amber tasks using one entry per task.
 - Human review performed: Reviewed the implementation against `docs/design.md`; PostgreSQL SQL was not applied.
 - Validation performed: `mvn -B clean verify` passed (20 tests); default H2 WAR deployed to WildFly 42.0.1; `/campus-event-ticketing/status` returned HTTP 200 with user count 3.
 - Notes: PostgreSQL schema and runtime checks are NOT RUN and are required before M2 merge. The first build exposed an incorrect test expectation for M2-3 seat updates; the assertion was corrected and the full build then passed.
+
+## M2-2 — public event list and details
+
+- Date: 2026-12-28
+- Task: M2-2
+- AI category: Amber
+- Tool/model: OpenAI Codex
+- Purpose: Implement public upcoming-event list and event detail pages with seats-left values, repository/service DTOs, and unit/H2 tests.
+- Files or sections assisted: `EventSummary`, `EventDetails`, `EventRepository`, `EventService`, `EventServlet`, event JSP views, authentication route policy, tests, `docs/api.md`, and `docs/ledger.md`.
+- Human review performed: Reviewed browser routes and page fields against the approved `docs/design.md`.
+- Validation performed: `mvn -B clean verify` passed (23 tests); H2 WAR deployed to WildFly 42.0.1; `/campus-event-ticketing/events` returned HTTP 200; the seeded single-seat event detail returned HTTP 200 and showed one seat left.
+- Notes: PostgreSQL schema/runtime checks are NOT RUN and are required before M2 merge.

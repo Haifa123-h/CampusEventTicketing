@@ -10,11 +10,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Tests public route and role matching rules in {@link AuthenticationFilter}. */
 class AuthenticationFilterTest {
-    /** Keeps only login and status public. */
+    /** Keeps login, status, and event browsing public. */
     @Test
     void identifiesPublicRoutes() {
         assertTrue(AuthenticationFilter.isPublicPath("/login"));
         assertTrue(AuthenticationFilter.isPublicPath("/status"));
+        assertTrue(AuthenticationFilter.isPublicPath("/events"));
+        assertTrue(AuthenticationFilter.isPublicPath("/events/12"));
+        assertFalse(AuthenticationFilter.isPublicPath("/eventsXYZ"));
         assertFalse(AuthenticationFilter.isPublicPath("/student"));
     }
 

@@ -81,10 +81,11 @@ public class AuthenticationFilter implements Filter {
 
     /** Returns whether a route is public without authentication.
      * @param path the servlet path
-     * @return {@code true} for login and status only
+     * @return {@code true} for login, status, and event browsing
      */
     static boolean isPublicPath(String path) {
-        return "/login".equals(path) || "/status".equals(path);
+        return "/login".equals(path) || "/status".equals(path)
+                || "/events".equals(path) || (path != null && path.startsWith("/events/"));
     }
 
     /** Returns the role required for a protected role page.
