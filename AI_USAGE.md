@@ -22,6 +22,16 @@ Record AI assistance for future Amber tasks using one entry per task.
 - What I changed:
 - What I learned:
 
+## M1-3 — PostgreSQL configuration and milestone closure
+
+- Date: 2026-12-28
+- Task: M1-3
+- Prompt summary: Verify the existing session identity, add a non-destructive PostgreSQL schema and validation configuration, document one-time test-admin creation, and validate PostgreSQL and H2 deployments.
+- What AI generated: PostgreSQL schema script; profile-specific Hibernate schema validation configuration; CurrentUser serialization test; PostgreSQL deployment and safe test-admin instructions; production checklist and security documentation updates.
+- What I changed: User configured `CampusEventDS`, performed the documented one-time admin insert, and supplied passwords only at local hidden prompts. The app code was not changed to accommodate the login-check script.
+- What I learned: Runtime validation must cover actual database persistence and role redirects in addition to profile builds and unit tests.
+- Validation performed: `CampusEventDS` pool test passed; PostgreSQL profile package passed (19 tests); WildFly deployment reported `OK`; `/status` returned `1` before and after PostgreSQL redeploy; admin login succeeded (`GET=200`, `POST=302`, `ADMIN=200`). Default H2 package passed (19 tests), deployment reported `OK`, and `/status` returned `3`. The H2 student, organiser, and admin logins each passed (`GET=200`, `POST=302`, `LANDING=200`). `mvn -B clean verify` passed (19 tests) after rebuilding the default WAR; the managed H2 deployment remained `OK` and `/status` stayed at count 3.
+- Notes: No password or hash was recorded.
 ## M1-2 — Session login and role protection
 
 - Date: 2026-12-27

@@ -92,6 +92,9 @@ class UserSeederTest {
         properties.setProperty("campusevent.database.kind", "h2");
         properties.setProperty("campusevent.seed.enabled", "true");
         properties.setProperty("campusevent.schema.generation", "drop-and-create");
+        properties.setProperty(
+                "campusevent.schema.action.property", "jakarta.persistence.schema-generation.database.action");
+        properties.setProperty("campusevent.schema.action", "drop-and-create");
         return DevelopmentSeedConfiguration.fromProperties(properties);
     }
 
@@ -104,6 +107,8 @@ class UserSeederTest {
         properties.setProperty("campusevent.database.kind", "postgresql");
         properties.setProperty("campusevent.seed.enabled", "false");
         properties.setProperty("campusevent.schema.generation", "none");
+        properties.setProperty("campusevent.schema.action.property", "hibernate.hbm2ddl.auto");
+        properties.setProperty("campusevent.schema.action", "validate");
         return DevelopmentSeedConfiguration.fromProperties(properties);
     }
 }

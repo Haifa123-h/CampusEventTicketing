@@ -26,6 +26,8 @@
         <campusevent.database.kind>h2</campusevent.database.kind>
         <campusevent.seed.enabled>true</campusevent.seed.enabled>
         <campusevent.schema.generation>drop-and-create</campusevent.schema.generation>
+        <campusevent.schema.action.property>jakarta.persistence.schema-generation.database.action</campusevent.schema.action.property>
+        <campusevent.schema.action>drop-and-create</campusevent.schema.action>
         <project.build.outputTimestamp>2026-12-27T00:00:00Z</project.build.outputTimestamp>
     </properties>
     <dependencyManagement>
@@ -150,6 +152,8 @@
                 <campusevent.database.kind>postgresql</campusevent.database.kind>
                 <campusevent.seed.enabled>false</campusevent.seed.enabled>
                 <campusevent.schema.generation>none</campusevent.schema.generation>
+                <campusevent.schema.action.property>hibernate.hbm2ddl.auto</campusevent.schema.action.property>
+                <campusevent.schema.action>validate</campusevent.schema.action>
             </properties>
             <dependencies><dependency>
                 <groupId>org.postgresql</groupId>

@@ -15,6 +15,8 @@ final class DevelopmentSeedConfiguration {
     private final String databaseKind;
     private final boolean seedEnabled;
     private final String schemaGeneration;
+    private final String schemaActionProperty;
+    private final String schemaAction;
 
     /** Creates a configuration from the supplied property set.
      * @param properties the filtered profile values
@@ -25,6 +27,8 @@ final class DevelopmentSeedConfiguration {
         this.seedEnabled = Boolean.parseBoolean(
                 properties.getProperty("campusevent.seed.enabled", "false"));
         this.schemaGeneration = properties.getProperty("campusevent.schema.generation", "");
+        this.schemaActionProperty = properties.getProperty("campusevent.schema.action.property", "");
+        this.schemaAction = properties.getProperty("campusevent.schema.action", "");
     }
 
     /** Loads the Maven-filtered database profile configuration from the WAR.
@@ -59,7 +63,9 @@ final class DevelopmentSeedConfiguration {
         return seedEnabled
                 && "h2".equals(databaseKind)
                 && H2_DATASOURCE.equals(datasource)
-                && "drop-and-create".equals(schemaGeneration);
+                && "drop-and-create".equals(schemaGeneration)
+                && "jakarta.persistence.schema-generation.database.action".equals(schemaActionProperty)
+                && "drop-and-create".equals(schemaAction);
     }
 
     /** Returns whether the configuration identifies PostgreSQL production safely.
@@ -69,7 +75,9 @@ final class DevelopmentSeedConfiguration {
         return !seedEnabled
                 && "postgresql".equals(databaseKind)
                 && POSTGRESQL_DATASOURCE.equals(datasource)
-                && "none".equals(schemaGeneration);
+                && "none".equals(schemaGeneration)
+                && "hibernate.hbm2ddl.auto".equals(schemaActionProperty)
+                && "validate".equals(schemaAction);
     }
 
     /** Returns the configured datasource name for profile verification.
